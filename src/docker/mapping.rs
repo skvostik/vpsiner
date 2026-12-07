@@ -76,6 +76,7 @@ pub(super) fn get_container_state(
         Some(ContainerSummaryStateEnum::EXITED) => Some(ContainerState::Exited),
         Some(ContainerSummaryStateEnum::DEAD) => Some(ContainerState::Dead),
         Some(ContainerSummaryStateEnum::STOPPING) => Some(ContainerState::Stopping),
+        Some(ContainerSummaryStateEnum::STOPPED) => Some(ContainerState::Stopped),
         Some(ContainerSummaryStateEnum::EMPTY) => Some(ContainerState::Empty),
         None => None,
     }

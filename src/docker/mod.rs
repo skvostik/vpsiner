@@ -267,7 +267,7 @@ impl DockerService for BollardDocker {
         match container.state.ok_or_else(|| {
             AppError::Docker(format!("container state unknown: {}", container.log_id()))
         })? {
-            ContainerState::Created | ContainerState::Exited => {
+            ContainerState::Created | ContainerState::Exited | ContainerState::Stopped => {
                 return Ok(ContainerCommandResult::Noop);
             }
             ContainerState::Removing | ContainerState::Dead => {
@@ -305,7 +305,7 @@ impl DockerService for BollardDocker {
         match container.state.ok_or_else(|| {
             AppError::Docker(format!("container state unknown: {}", container.log_id()))
         })? {
-            ContainerState::Created | ContainerState::Exited => {
+            ContainerState::Created | ContainerState::Exited | ContainerState::Stopped => {
                 let docker = self.inner.docker.clone();
                 let full_id = container.full_id.clone();
                 let log_id = container.log_id();

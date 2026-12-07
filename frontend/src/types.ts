@@ -1,5 +1,14 @@
 export type ContainerState =
-  'created' | 'restarting' | 'running' | 'removing' | 'paused' | 'exited' | 'dead'
+  | 'created'
+  | 'restarting'
+  | 'running'
+  | 'removing'
+  | 'paused'
+  | 'exited'
+  | 'dead'
+  | 'stopping'
+  | 'stopped'
+  | 'empty'
 
 export interface ContainerSummary {
   id: string

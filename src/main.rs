@@ -141,7 +141,7 @@ async fn async_main() {
         )),
         metadata,
         services,
-        Arc::new(SysinfoHost::default()),
+        Arc::new(SysinfoHost::new().expect("failed to initialize host metrics")),
     );
 
     tracing::info!(

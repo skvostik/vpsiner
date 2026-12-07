@@ -47,7 +47,7 @@ async function runAction(row: ContainerRow, action: 'start' | 'stop' | 'restart'
 
 function stateType(state: ContainerState) {
   if (state === 'running') return 'success'
-  if (state === 'exited' || state === 'created') return 'default'
+  if (state === 'exited' || state === 'stopped' || state === 'created') return 'default'
   if (state === 'dead') return 'error'
   return 'warning'
 }

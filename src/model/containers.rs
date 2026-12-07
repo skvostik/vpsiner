@@ -14,6 +14,7 @@ pub enum ContainerState {
     Exited,
     Dead,
     Stopping,
+    Stopped,
     Empty,
 }
 

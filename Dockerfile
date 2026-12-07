@@ -3,7 +3,7 @@
 # The runtime image is pinned by digest, since it is what ships; Dependabot
 # bumps the digest when DHI republishes the tag (e.g. with security fixes).
 
-FROM dhi.io/node:22-alpine3.24-dev AS frontend
+FROM dhi.io/node:26-alpine3.24-dev AS frontend
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci

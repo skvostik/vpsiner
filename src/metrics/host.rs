@@ -57,13 +57,22 @@ pub struct SysinfoHost {
     disks: Arc<Mutex<Disks>>,
 }
 
-impl Default for SysinfoHost {
-    fn default() -> Self {
-        Self {
-            system: Arc::new(Mutex::new(System::new_with_specifics(host_refresh_kind()))),
-            networks: Arc::new(Mutex::new(Networks::new())),
-            disks: Arc::new(Mutex::new(Disks::new())),
-        }
+impl SysinfoHost {
+    pub fn new() -> AppResult<Self> {
+        let host_err =
+            |what: &str, err: sysinfo::Error| AppError::Host(format!("sysinfo {what}: {err}"));
+        Ok(Self {
+            system: Arc::new(Mutex::new(
+                System::new_with_specifics(host_refresh_kind())
+                    .map_err(|err| host_err("system", err))?,
+            )),
+            networks: Arc::new(Mutex::new(
+                Networks::new().map_err(|err| host_err("networks", err))?,
+            )),
+            disks: Arc::new(Mutex::new(
+                Disks::new().map_err(|err| host_err("disks", err))?,
+            )),
+        })
     }
 }
 
@@ -96,7 +105,6 @@ impl HostMetricsSource for SysinfoHost {
                 .map_err(|err| AppError::Host(format!("sysinfo disks lock poisoned: {err}")))?;
             disks.refresh(true);
             let (storage_used, storage_total) = disks
-                .list()
                 .iter()
                 .find(|disk| disk.mount_point().to_string_lossy() == "/")
                 .map(|disk| {
@@ -104,14 +112,13 @@ impl HostMetricsSource for SysinfoHost {
                     (total.saturating_sub(disk.available_space()), total)
                 })
                 .unwrap_or((0, 0));
-            let (disk_read, disk_write) =
-                disks.list().iter().fold((0_u64, 0_u64), |totals, disk| {
-                    let usage = disk.usage();
-                    (
-                        totals.0.saturating_add(usage.total_read_bytes),
-                        totals.1.saturating_add(usage.total_written_bytes),
-                    )
-                });
+            let (disk_read, disk_write) = disks.iter().fold((0_u64, 0_u64), |totals, disk| {
+                let usage = disk.usage();
+                (
+                    totals.0.saturating_add(usage.total_read_bytes),
+                    totals.1.saturating_add(usage.total_written_bytes),
+                )
+            });
 
             let ts = SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -147,7 +154,10 @@ mod tests {
 
     #[test]
     fn host_mem_used_without_cache_excludes_available_memory() {
-        assert_eq!(host_mem_used_without_cache(&sysinfo::System::new()), 0);
+        assert_eq!(
+            host_mem_used_without_cache(&sysinfo::System::new().unwrap()),
+            0
+        );
         assert_eq!(host_mem_used_without_cache_from_values(4_096, 1_024), 3_072);
         assert_eq!(host_mem_used_without_cache_from_values(1_024, 2_048), 0);
     }
