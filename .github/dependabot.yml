@@ -32,7 +32,8 @@ updates:
 
   # Base images in the Dockerfile. Tags keep their suffix, so this bumps
   # rust 1.98-alpine3.22-dev to 1.99-alpine3.22-dev, but a new Alpine
-  # release in the suffix (alpine3.23) has to be changed by hand.
+  # release in the suffix (alpine3.23) has to be changed by hand. The
+  # runtime image is pinned by digest, so this also picks up rebuilds of its tag.
   - package-ecosystem: docker
     directory: /
     registries: [dhi]
