@@ -36,7 +36,7 @@ RUN touch src/main.rs \
 	&& mkdir -p /out/data /out/config
 
 # Minimal runtime: no shell or package manager.
-FROM dhi.io/alpine-base:3.24@sha256:95a344d9d04d2654776d81c5c0f42f791df47428eb26d90d56b5249749f56478
+FROM dhi.io/alpine-base:3.24@sha256:d52e3f5c2588747569a9bc35eb90db50d06c72277f424a904ed7445e4ecacb7b
 WORKDIR /app
 COPY --from=backend /app/target/release/vpsiner /usr/local/bin/vpsiner
 COPY --from=frontend /app/frontend/dist /usr/local/share/vpsiner/static
